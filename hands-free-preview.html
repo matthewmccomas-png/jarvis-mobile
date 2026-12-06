@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06121b">
-<title>JARVIS Mobile 0.6.1 Preview</title>
+<title>JARVIS Mobile 0.6.2 Preview</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#06121b;color:#d6fcfa;font:14px system-ui,-apple-system,sans-serif}.app{max-width:650px;margin:auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.brand{letter-spacing:.3em;color:#62f0e7;font-weight:700}.muted{font-size:11px;color:#94adb9}.status{font-size:10px;color:#6cf0cc}.view{height:min(66vh,540px);min-height:300px;position:relative;overflow:hidden;border:1px solid #34566b;border-radius:15px;background:radial-gradient(#1b3541,#07131d)}video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.hud{position:absolute;inset:0;pointer-events:none;color:#6cf4e9}.corner{position:absolute;width:30px;height:30px;border-color:#60eee8}.tl{top:44px;left:18px;border-top:2px solid;border-left:2px solid}.tr{top:44px;right:18px;border-top:2px solid;border-right:2px solid}.bl{bottom:42px;left:18px;border-bottom:2px solid;border-left:2px solid}.br{bottom:42px;right:18px;border-bottom:2px solid;border-right:2px solid}.cross{position:absolute;left:50%;top:50%;width:110px;height:110px;border:1px dashed #6cf4e9;border-radius:50%;transform:translate(-50%,-50%)}.cross:after{content:'+';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px}.topline{position:absolute;top:14px;left:16px;font-size:10px;letter-spacing:.15em}.bottomline{position:absolute;bottom:14px;left:16px;font-size:10px}.intro{position:absolute;top:37%;width:100%;text-align:center;color:#7bdedc}.intro b{display:block;font-size:18px;letter-spacing:.14em}.intro span{display:block;margin:12px 25px;color:#b0c4cf}.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}button{padding:13px 8px;border:1px solid #426477;border-radius:10px;background:#142d3d;color:#e1ffff;font:inherit;cursor:pointer}button:active{background:#245366}button:disabled{opacity:.55}.primary{background:#12625e}.panel{margin-top:12px;padding:13px;border:1px solid #2d4d60;border-radius:12px;background:#0d2030;line-height:1.5}.panel small{display:block;color:#66dfd8;letter-spacing:.15em;margin-bottom:6px}.entry{display:flex;gap:8px;margin-top:12px}input{flex:1;min-width:0;border:1px solid #426477;border-radius:9px;padding:12px;background:#0d2030;color:white;font:inherit}.note{font-size:11px;color:#93aab6;line-height:1.5;margin-top:13px}.diag{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#c1e5e2;line-height:1.6;max-height:230px;overflow:auto}.diag time{color:#9bb7bd}.tiny{font-size:11px;color:#94adb9;margin-top:8px}
 </style>
 </head>
 <body><main class="app">
-<div class="top"><div><div class="brand">J.A.R.V.I.S.</div><div class="muted">MOBILE FIELD PROTOTYPE · 0.6.1 PREVIEW</div></div><div id="status" class="status">● STANDBY</div></div>
+<div class="top"><div><div class="brand">J.A.R.V.I.S.</div><div class="muted">MOBILE FIELD PROTOTYPE · 0.6.2 PREVIEW</div></div><div id="status" class="status">● STANDBY</div></div>
 <section class="view"><video id="video" autoplay playsinline muted></video><div id="intro" class="intro"><b>VISION SYSTEM READY</b><span>Tap Enable Camera to start the live heads-up display.</span></div><div class="hud"><div class="topline">VISION <span id="vision">OFFLINE</span> · AR/006</div><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div class="cross"></div><div class="bottomline">TARGET: <span id="target">NONE</span></div></div></section>
 <div class="controls"><button id="camera">◎ Enable Camera</button><button id="switch">⇄ Switch Camera</button><button id="scan" class="primary">⌖ Scan Object</button><button id="testvoice">🔊 Test Voice</button><button id="mic">◉ Voice Command</button><button id="stop">■ Stop Camera</button></div>
 <div class="panel"><small>HANDS-FREE PREVIEW</small><div class="controls"><button id="handsfree" aria-pressed="false">Start Hands-Free</button></div><div id="handsfree-status" class="tiny" role="status" aria-live="polite">Mic off. Start a two-minute session, then say “Jarvis, what is this?” or “Jarvis, stop listening.” Only a command starting with “Jarvis” sends a camera snapshot. Speech recognition is handled by your browser’s speech service.</div></div>
@@ -32,7 +32,7 @@ function describeError(e){return (e&&e.name?e.name+': ':'')+(e&&e.message?e.mess
 let audioPlayer=new Audio(), audioURL=null, speechJob=0, speechAbort=null;
 function stopVoice(){$('playaudio').hidden=true;speechJob++;if(speechAbort)speechAbort.abort();speechAbort=null;audioPlayer.pause();audioPlayer.removeAttribute('src');audioPlayer.load();if(audioURL){URL.revokeObjectURL(audioURL);audioURL=null}if('speechSynthesis' in window)speechSynthesis.cancel();}
 function localVoice(t,job){if(muted||job!==speechJob)return;if(!('speechSynthesis' in window)){$('audioStatus').textContent='AUDIO: UNAVAILABLE';return}try{const u=new SpeechSynthesisUtterance(t);voiceKeep=u;u.lang='en-GB';u.rate=.96;u.volume=1;u.onstart=()=>{if(job===speechJob)$('audioStatus').textContent='AUDIO: DEVICE FALLBACK — SPEAKING'};u.onend=()=>{if(job===speechJob)$('audioStatus').textContent='AUDIO: DEVICE FALLBACK — FINISHED'};u.onerror=e=>{if(job===speechJob)$('audioStatus').textContent='AUDIO: DEVICE FALLBACK ERROR '+e.error};speechSynthesis.speak(u)}catch(e){$('audioStatus').textContent='AUDIO: DEVICE FALLBACK ERROR';log('Device speech failed: '+describeError(e))}}
-async function say(t){$('response').textContent=t;stopVoice();const job=speechJob;if(muted){$('audioStatus').textContent='AUDIO: MUTED';return}if(!accessToken){log('Speech: no HUD token; using device fallback');localVoice(t,job);return}const controller=new AbortController();speechAbort=controller;const timer=setTimeout(()=>controller.abort(),25000);$('audioStatus').textContent='AUDIO: REQUESTING ELEVENLABS';try{const res=await fetch(API+'/speech',{method:'POST',mode:'cors',cache:'no-store',signal:controller.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken},body:JSON.stringify({text:t.slice(0,1200)})});if(job!==speechJob||muted)return;log('Speech HTTP '+res.status);if(!res.ok){let detail='';try{const d=await res.json();detail=' '+String(d.error||'')+(d.provider_status?' (provider '+d.provider_status+')':'')}catch{}throw Error('HTTP '+res.status+detail)}if(!(res.headers.get('content-type')||'').includes('audio/'))throw Error('Expected audio response');const blob=await res.blob();if(job!==speechJob||muted)return;if(!blob.size)throw Error('Empty audio response');audioURL=URL.createObjectURL(blob);audioPlayer.src=audioURL;audioPlayer.onended=()=>{if(job===speechJob)$('audioStatus').textContent='AUDIO: ELEVENLABS — FINISHED'};audioPlayer.onerror=()=>{if(job===speechJob){$('audioStatus').textContent='AUDIO: ELEVENLABS PLAYBACK ERROR';log('ElevenLabs audio playback error')}};try{await audioPlayer.play()}catch(e){if(job!==speechJob||muted)return;if(e.name==='NotAllowedError'){$('audioStatus').textContent='AUDIO: ELEVENLABS READY — TAP PLAY AUDIO';$('playaudio').hidden=false;log('Browser requires a tap to play audio');return}throw e}if(job===speechJob){$('audioStatus').textContent='AUDIO: ELEVENLABS — SPEAKING';log('ElevenLabs playback started')}}catch(e){if(job!==speechJob||muted)return;log('ElevenLabs failed: '+describeError(e));$('audioStatus').textContent='AUDIO: DEVICE FALLBACK';localVoice(t,job)}finally{clearTimeout(timer);if(speechAbort===controller)speechAbort=null}}
+async function say(t){$('response').textContent=t;stopVoice();const job=speechJob;if(muted){$('audioStatus').textContent='AUDIO: MUTED';return}if(hf?.phase==='answer'&&hf.iosVoice){$('audioStatus').textContent='AUDIO: DEVICE FALLBACK';localVoice(t,job);return}if(!accessToken){log('Speech: no HUD token; using device fallback');localVoice(t,job);return}const controller=new AbortController();speechAbort=controller;const timer=setTimeout(()=>controller.abort(),25000);$('audioStatus').textContent='AUDIO: REQUESTING ELEVENLABS';try{const res=await fetch(API+'/speech',{method:'POST',mode:'cors',cache:'no-store',signal:controller.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken},body:JSON.stringify({text:t.slice(0,1200)})});if(job!==speechJob||muted)return;log('Speech HTTP '+res.status);if(!res.ok){let detail='';try{const d=await res.json();detail=' '+String(d.error||'')+(d.provider_status?' (provider '+d.provider_status+')':'')}catch{}throw Error('HTTP '+res.status+detail)}if(!(res.headers.get('content-type')||'').includes('audio/'))throw Error('Expected audio response');const blob=await res.blob();if(job!==speechJob||muted)return;if(!blob.size)throw Error('Empty audio response');audioURL=URL.createObjectURL(blob);audioPlayer.src=audioURL;audioPlayer.onended=()=>{if(job===speechJob)$('audioStatus').textContent='AUDIO: ELEVENLABS — FINISHED'};audioPlayer.onerror=()=>{if(job===speechJob){$('audioStatus').textContent='AUDIO: ELEVENLABS PLAYBACK ERROR';log('ElevenLabs audio playback error')}};try{await audioPlayer.play()}catch(e){if(job!==speechJob||muted)return;if(e.name==='NotAllowedError'){$('audioStatus').textContent='AUDIO: ELEVENLABS READY — TAP PLAY AUDIO';$('playaudio').hidden=false;log('Browser requires a tap to play audio');return}throw e}if(job===speechJob){$('audioStatus').textContent='AUDIO: ELEVENLABS — SPEAKING';log('ElevenLabs playback started')}}catch(e){if(job!==speechJob||muted)return;log('ElevenLabs failed: '+describeError(e));$('audioStatus').textContent='AUDIO: DEVICE FALLBACK';localVoice(t,job)}finally{clearTimeout(timer);if(speechAbort===controller)speechAbort=null}}
 async function stop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('video').srcObject=null;$('intro').style.display='block';$('vision').textContent='OFFLINE';$('status').textContent='● STANDBY';$('camera').textContent='◎ Enable Camera'}
 async function start(){await stop();try{stage('REQUESTING CAMERA PERMISSION');if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera API unavailable; use HTTPS Safari');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}});$('video').srcObject=stream;await $('video').play();$('intro').style.display='none';$('vision').textContent='LIVE';$('status').textContent='● CAMERA LIVE';$('camera').textContent='◎ Restart Camera';stage('CAMERA READY '+$('video').videoWidth+'x'+$('video').videoHeight);say('Camera connected. Point at an object and tap Scan Object.')}catch(e){stage('CAMERA ERROR '+describeError(e));say('Camera error: '+e.message)}}
 function setToken(){const token=prompt('Enter HUD_ACCESS_TOKEN value (not OpenAI key):','');if(token!==null){accessToken=token.trim();$('response').textContent=accessToken?'Access token set for this session.':'Access token cleared.';log(accessToken?'Access token entered (value hidden)':'Access token cleared')}}
@@ -73,11 +73,11 @@ const HF_SESSION_MS=120000;
 let hf=null;
 function hfStatus(message){$('handsfree-status').textContent=message}
 function hfStill(s){return hf===s&&!document.hidden}
-function hfReleaseRecognition(s,r){
+function hfReleaseRecognition(s,r,abort=true){
  if(s.rec!==r)return;
  s.rec=null;
  r.onstart=r.onaudiostart=r.onspeechstart=r.onend=r.onresult=r.onerror=null;
- try{r.abort()}catch{}
+ if(abort){try{r.abort()}catch{}}
 }
 function endHandsFree(message='Hands-free off.'){
  const s=hf; hf=null;
@@ -104,7 +104,7 @@ function hfListen(s){
  if(!handsFreeReady(s))return;
  s.phase='listen';
  let r;try{r=new s.R()}catch{endHandsFree('Could not start voice recognition. Try Voice Command instead.');return}
- s.rec=r;s.question='';s.wantsStop=false;
+ s.rec=r;s.question='';
  r.lang='en-US';r.continuous=false;r.interimResults=false;r.maxAlternatives=1;
  r.onstart=()=>{if(hfStill(s)&&s.rec===r){clearTimeout(s.micStart);hfStatus('Mic on. Say “Jarvis” followed by your question.')}};
  r.onspeechstart=()=>{if(hfStill(s)&&s.rec===r)log('Hands-free: speech detected')};
@@ -117,11 +117,7 @@ function hfListen(s){
   if(/^stop(?:\s+listening)?[.!?]*$/i.test(q)){endHandsFree();return}
   if(!q||s.question)return;
   s.question=q.slice(0,500);s.quiet=0;
-  // On iOS a graceful stop can leave the recognizer attached to the audio session.
-  // Abort after the final transcript and before starting any playback.
-  clearTimeout(s.micStart);
-  hfReleaseRecognition(s,r);
-  hfAnswer(s,s.question);
+  hfStatus('Question heard. Letting the microphone finish…');
  };
  r.onerror=e=>{
   if(hf!==s||s.rec!==r||e.error==='no-speech'||e.error==='aborted')return;
@@ -131,7 +127,8 @@ function hfListen(s){
  };
  r.onend=()=>{
   if(!hfStill(s)||s.rec!==r)return;
-  clearTimeout(s.micStart);hfReleaseRecognition(s,r);
+  clearTimeout(s.micStart);hfReleaseRecognition(s,r,false);
+  if(s.question){hfAnswer(s,s.question);return}
   if(++s.quiet>=5){endHandsFree('Hands-free stopped after no commands. Tap Start to listen again.');return}
   hfStatus('No command recognized. Say “Jarvis” before the question.');
   hfScheduleListen(s,450);
@@ -170,11 +167,10 @@ async function hfAnswer(s,q){
   }
   if(hfStill(s)){
    // Release the finished audio element before asking iOS for a fresh recognizer.
-   audioPlayer.onended=audioPlayer.onerror=null;
-   stopVoice();
+   if(!s.iosVoice){audioPlayer.onended=audioPlayer.onerror=null;stopVoice();}
    s.phase='waiting';
    log('Hands-free: reply finished; reopening microphone');
-   hfStatus('Preparing to listen again…');hfScheduleListen(s,650);
+   hfStatus('Preparing to listen again…');hfScheduleListen(s,s.iosVoice?0:650);
   }
  }finally{clearTimeout(s.turnLimit);s.controller=null}
 }
@@ -184,7 +180,8 @@ function startHandsFree(){
  if(!R){hfStatus('Speech recognition unavailable here. Try Safari or use the manual controls.');return}
  if(document.hidden||scanning||!stream||!$('video').videoWidth||!accessToken){hfStatus('Enable the camera and set the HUD access token first.');return}
  stopVoice();
- const s={R,rec:null,retry:null,expiry:null,turnLimit:null,controller:null,phase:'starting',quiet:0};
+ const iosVoice=/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const s={R,iosVoice,rec:null,retry:null,expiry:null,turnLimit:null,controller:null,phase:'starting',quiet:0};
  hf=s;
  $('handsfree').textContent='Stop Hands-Free';$('handsfree').setAttribute('aria-pressed','true');
  s.expiry=setTimeout(()=>endHandsFree('Two-minute session ended. Tap Start to listen again.'),HF_SESSION_MS);
